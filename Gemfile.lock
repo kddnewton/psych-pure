@@ -9,14 +9,14 @@ GEM
   remote: https://rubygems.org/
   specs:
     benchmark-ips (2.15.1)
-    date (3.6.0)
+    date (3.7.0)
     drb (2.2.3)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
     prism (2.1.0)
     prism (2.1.0-arm64-darwin)
-    psych (5.5.1)
+    psych (5.5.2)
       date
       stringio
     rake (13.4.2)
