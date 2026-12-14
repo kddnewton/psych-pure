@@ -16,7 +16,7 @@ GEM
       prism (>= 1.5, < 3)
     prism (2.1.0)
     prism (2.1.0-arm64-darwin)
-    psych (5.5.2)
+    psych (5.5.3)
       date
       stringio
     rake (13.4.2)
