@@ -3248,7 +3248,7 @@ module Psych
         t = nil
         pos_start = pos
 
-        if try {
+        if content_end = try {
           match("|") &&
           (m, t = parse_c_b_block_header(n)) &&
           parse_l_literal_content(n + m, t)
@@ -3268,7 +3268,14 @@ module Psych
           end
 
           trimmed_end = @source.trim_comments(pos)
-          source_str = @string.byteslice(pos_start...trimmed_end).chomp
+          # Keep one separator after clipped or stripped content. With |+,
+          # all trailing line breaks belong to the value.
+          source_str =
+            if t != :keep && content_end < trimmed_end
+              @string.byteslice(pos_start...content_end)
+            else
+              @string.byteslice(pos_start...trimmed_end).chomp
+            end
           emit_scalar(pos_start, trimmed_end, value, source_str, Nodes::Scalar::LITERAL)
           true
         else
@@ -3325,7 +3332,8 @@ module Psych
               parse_b_chomped_last(t)
           end
 
-          parse_l_chomped_empty(n, t)
+          content_end = pos
+          parse_l_chomped_empty(n, t) && content_end
         end
       end
 
@@ -4301,6 +4309,18 @@ module Psych
           node.accept(self)
         end
 
+        # A reused literal source ending in a newline already separates
+        # this entry from the next. Skip the extra spacing based on locations.
+        def block_end_line(node)
+          psych_node = node.psych_node
+          if node.is_a?(StringNode) && !node.dirty && psych_node.is_a?(Nodes::Scalar) &&
+              psych_node.style == Nodes::Scalar::LITERAL && psych_node.source&.end_with?("\n")
+            return nil
+          end
+
+          psych_node&.end_line
+        end
+
         # Visit the elements within an array in the block format.
         def visit_array_contents_block(anchor, tag, dirty, contents)
           @q.group do
@@ -4328,7 +4348,7 @@ module Psych
                 end
               end
 
-              current_line = psych_node&.end_line
+              current_line = block_end_line(element)
               visit_leading_comments(leading) if leading&.any?
 
               if psych_node && (trailing = psych_node.comments.trailing).any?
@@ -4478,7 +4498,7 @@ module Psych
                 end
               end
 
-              current_line = (psych_node = value.psych_node) ? psych_node.end_line : nil
+              current_line = block_end_line(value)
               visit_hash_key_value(key, value)
             end
 
