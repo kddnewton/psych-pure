@@ -4610,11 +4610,13 @@ module Psych
           @started = true
         end
 
+        node = dump(object)
+
         # Very rare circumstance here that there are leading comments attached
         # to the root object of a document that occur before the --- marker. In
         # this case we want to output them first here, then dump the object.
         reload_comments = nil
-        if (object.is_a?(LoadedObject) || object.is_a?(LoadedHash)) && (psych_node = object.psych_node).comments? && (leading = psych_node.comments.leading).any?
+        if (psych_node = node.psych_node)&.comments? && (leading = psych_node.comments.leading).any?
           leading = [*leading]
           line = psych_node.start_line - 1
 
@@ -4642,7 +4644,7 @@ module Psych
 
         @io << "---"
 
-        if (node = dump(object)).is_a?(NilNode)
+        if node.is_a?(NilNode)
           @io << "\n"
         else
           q = Formatter.new(+"", 79, "\n") { |n| " " * n }
@@ -4664,7 +4666,7 @@ module Psych
         # If we initially split up the leading comments, then we need to reload
         # them back to their original state here.
         unless reload_comments.nil?
-          object.psych_node.comments.leading.replace(reload_comments)
+          psych_node.comments.leading.replace(reload_comments)
         end
       end
 
@@ -4693,6 +4695,16 @@ module Psych
             object = base_object.__getobj__
             psych_node = base_object.psych_node
             dirty = base_object.dirty
+
+            # An unchanged block scalar reuses its source, including the header
+            # comment. Keep the original comments for later edits to the value.
+            if !dirty && psych_node.is_a?(Nodes::Scalar) && psych_node.source && psych_node.comments? &&
+                (psych_node.style == Nodes::Scalar::LITERAL || psych_node.style == Nodes::Scalar::FOLDED)
+              psych_node = psych_node.dup
+              psych_node.comments.leading.reject! do |comment|
+                comment.inline? && comment.start_line == psych_node.start_line
+              end
+            end
           elsif base_object.is_a?(LoadedHash)
             object = base_object.__getobj__
             psych_node = base_object.psych_node
