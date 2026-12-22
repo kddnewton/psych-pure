@@ -105,6 +105,18 @@ module Psych
           assert_equal(expected, dump("a: {b: 1}"))
         end
 
+        def test_long_flow_sequence_as_mapping_value_round_trips
+          source = "a: [#{(1..15).map { |i| "item-#{i}" }.join(", ")}]"
+
+          assert_equal(Pure.load(source), Pure.load(dump(source)))
+        end
+
+        def test_long_flow_mapping_as_mapping_value_round_trips
+          source = "a: {#{(1..15).map { |i| "item-#{i}: #{i}" }.join(", ")}}"
+
+          assert_equal(Pure.load(source), Pure.load(dump(source)))
+        end
+
         def test_mapping_duplicate_keys
           expected = <<~YAML
           ---
