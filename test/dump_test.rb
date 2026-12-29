@@ -577,6 +577,24 @@ module Psych
           assert_equal(yaml, dump(yaml))
         end
 
+        def test_literal_clip_followed_by_blank_lines
+          loaded = Pure.load("---\na: |\n  echo\n\n\nb: 1\n", comments: true)
+          assert_equal("|\n  echo\n", loaded.psych_node.children[1].source)
+
+          expected = "---\na: |\n  echo\n\nb: 1\n"
+          assert_equal(expected, Pure.dump(loaded))
+          assert_equal(expected, dump(expected))
+        end
+
+        def test_literal_strip_before_sequence_item
+          assert_equal("---\n- |-\n  echo\n\n- next\n", dump("---\n- |-\n  echo\n\n\n\n- next\n"))
+        end
+
+        def test_literal_keep_before_mapping_key
+          yaml = "---\na: |+\n  echo\n\n\nb: 1\n"
+          assert_equal(yaml, dump(yaml))
+        end
+
         def test_folded_clip
           yaml = "---\na: >\n  folded\n"
           assert_equal(yaml, dump(yaml))
