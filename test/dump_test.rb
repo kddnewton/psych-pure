@@ -567,6 +567,28 @@ module Psych
       end
 
       class DumpBlockScalarTest < Minitest::Test
+        def test_literal_header_comment
+          yaml = "---\na: | # note\n  echo\n"
+          assert_equal(yaml, dump(yaml))
+        end
+
+        def test_folded_header_comment_in_sequence
+          yaml = "---\n- >- # note\n  echo\n"
+          assert_equal(yaml, dump(yaml))
+        end
+
+        def test_root_header_comment
+          yaml = "--- | # note\n  echo\n"
+          assert_equal(yaml, dump(yaml))
+        end
+
+        def test_header_comment_after_edit
+          loaded = Pure.load("a: | # note\n  echo\n", comments: true)
+          Pure.dump(loaded)
+          loaded["a"].replace("changed")
+          assert_includes Pure.dump(loaded), "# note"
+        end
+
         def test_literal_strip
           yaml = "---\na: |-\n  stripped\n"
           assert_equal(yaml, dump(yaml))
