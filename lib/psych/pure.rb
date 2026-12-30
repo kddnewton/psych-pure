@@ -238,6 +238,10 @@ module Psych
         @psych_node = obj.psych_node.dup
       end
 
+      def nil?
+        __getobj__.nil?
+      end
+
       # Effectively implement the same method_missing as SimpleDelegator, but
       # additionally track whether or not the object has been mutated.
       ruby2_keywords def method_missing(name, *args, &block)
@@ -4682,7 +4686,8 @@ module Psych
 
       # Walk through the given object and convert it into a tree of nodes.
       def dump(base_object)
-        if base_object.nil?
+        # A wrapped nil still carries its original spelling and comments.
+        if nil.equal?(base_object)
           NilNode.new(nil, nil)
         else
           object = base_object

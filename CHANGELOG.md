@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 
+- Make `nil?` return true for YAML nulls loaded with `comments: true` without losing comments on dump.
+
 ## [0.3.1] - 2026-04-03
 
 - Fix merge losing comments from second hash.
