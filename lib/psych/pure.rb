@@ -4363,8 +4363,8 @@ module Psych
               @q.nest(2) do
                 @q.breakable("")
                 @q.seplist(contents, -> { @q.comma_breakable }) { |element| visit(element) }
+                @q.breakable("")
               end
-              @q.breakable("")
             end
 
             @q.text("]")
@@ -4501,8 +4501,9 @@ module Psych
                   @q.comma_breakable if index != 0
                   visit_hash_key_value(children[index], children[index + 1])
                 end
+
+                @q.breakable
               end
-              @q.breakable
             end
 
             @q.text("}")
